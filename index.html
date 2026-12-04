@@ -299,7 +299,8 @@ textarea.control { min-height: 7rem; resize: vertical; }
 .photo-image { object-fit: cover; }
 .photo-fallback { display: grid; place-items: center; color: var(--muted); font-size: .84rem; }
 .photo-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .85rem; }
-.photo-sharing, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+.photo-mail-options, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+.photo-mail-options { margin-top: .55rem; }
 
 .reply-settings { min-width: 0; margin: 0; padding: 0; border: 0; }
 .reply-settings legend { margin-bottom: .48rem; padding: 0; }
@@ -573,7 +574,7 @@ textarea.control { min-height: 7rem; resize: vertical; }
           <div class="photo-box wide" role="group" aria-labelledby="photo-title">
             <div>
               <p class="file-title" id="photo-title">사진<span class="optional">선택</span></p>
-              <p class="hint" id="photo-hint">선택한 사진을 미리 볼 수 있습니다. 이메일 앱이나 게시판에서 사진을 직접 첨부하세요.</p>
+              <p class="hint" id="photo-hint">선택한 사진을 미리 보고 이메일에 함께 보낼 수 있습니다. 안전신문고에서 신고할 때는 게시판에 사진을 직접 첨부하세요.</p>
             </div>
             <div class="photo-controls">
               <label class="photo-trigger action">
@@ -583,10 +584,6 @@ textarea.control { min-height: 7rem; resize: vertical; }
               <p class="hint" id="photo-status" role="status"></p>
             </div>
             <ul class="photo-items" id="photo-items" aria-label="선택한 사진"></ul>
-            <div class="photo-sharing" id="photo-sharing" hidden>
-              <button type="button" class="action" id="share-photos">사진과 신고 내용 공유</button>
-              <p class="hint">공유 메뉴에서 메일 앱을 고른 뒤 받는 사람에 아래 주소를 입력하세요.</p>
-            </div>
           </div>
           <fieldset class="reply-settings wide" aria-describedby="reply-hint">
             <legend>결과 안내</legend>
@@ -619,7 +616,12 @@ textarea.control { min-height: 7rem; resize: vertical; }
           <button type="button" class="action" id="copy-text">내용 복사 (게시판용)</button>
           <button type="button" class="action quiet" id="clear-form">지우기</button>
         </div>
-        <p class="hint mail-note" id="mail-note">이메일 받는 곳 <strong id="recipient">yjh8934@scfmc.or.kr</strong><br>메일 앱에서 내용을 확인한 뒤 보내기를 눌러 주세요. 앱이 열리지 않으면 내용을 복사해 이용하세요.</p>
+        <p class="hint mail-note" id="mail-note">받는 사람 <strong id="recipient">yjh8934@scfmc.or.kr</strong><br><span id="mail-guide">메일 앱에서 받는 사람과 내용을 확인한 뒤 보내기를 눌러 주세요.</span></p>
+        <div class="photo-mail-options" id="photo-mail-options" hidden>
+          <button type="button" class="action" id="copy-recipient">메일 주소 복사</button>
+          <button type="button" class="action" id="download-draft" hidden>사진 포함 메일 파일 저장</button>
+          <button type="button" class="action quiet" id="manual-mail">메일 앱 열기 · 직접 첨부</button>
+        </div>
         <p class="status" id="form-status" role="status"></p>
         <div class="copy-panel" id="copy-panel" hidden>
           <label for="copy-output">복사할 신고 내용</label>
@@ -696,8 +698,11 @@ textarea.control { min-height: 7rem; resize: vertical; }
     const photoInput = document.querySelector("#photos");
     const photoList = document.querySelector("#photo-items");
     const photoStatus = document.querySelector("#photo-status");
-    const photoSharing = document.querySelector("#photo-sharing");
     const photoTemplate = document.querySelector("#photo-template");
+    const sendMail = document.querySelector("#send-mail");
+    const mailGuide = document.querySelector("#mail-guide");
+    const photoMailOptions = document.querySelector("#photo-mail-options");
+    const downloadDraft = document.querySelector("#download-draft");
     const photos = new Map();
     const replyYes = document.querySelector("#reply-yes");
     const replyNo = document.querySelector("#reply-no");
@@ -836,11 +841,126 @@ textarea.control { min-height: 7rem; resize: vertical; }
     }
 
     function updatePhotos(message = "") {
+      formStatus.textContent = "";
       photoStatus.textContent = [
         photos.size ? photos.size + "장 선택됨" : "",
         message
       ].filter(Boolean).join(" · ");
-      photoSharing.hidden = !canSharePhotos();
+      const shareAvailable = canSharePhotos();
+      photoMailOptions.hidden = !photos.size;
+      downloadDraft.hidden = !shareAvailable;
+
+      if (!photos.size) {
+        sendMail.textContent = "이메일로 보내기";
+        mailGuide.textContent = "메일 앱에서 받는 사람과 내용을 확인한 뒤 보내기를 눌러 주세요. 앱이 열리지 않으면 내용을 복사해 이용하세요.";
+      } else if (shareAvailable) {
+        sendMail.textContent = "사진 첨부해 이메일 보내기";
+        mailGuide.textContent = "공유 메뉴에서 메일 앱을 선택하고 위 주소를 받는 사람에 입력하세요. 보내기 전에 사진과 신고 내용을 확인해 주세요.";
+      } else {
+        sendMail.textContent = "사진 포함 메일 파일 저장";
+        mailGuide.textContent = "받는 사람과 신고 내용, 사진이 담긴 메일 파일(.eml)을 저장합니다. 메일 앱에서 파일을 열어 보내세요. 작성 화면이 열리지 않으면 ‘메일 앱 열기 · 직접 첨부’를 이용하세요.";
+      }
+    }
+
+    function openMailApp() {
+      const subject = encodeURIComponent(reportSubject());
+      const body = encodeURIComponent(reportText().replace(/\r?\n/g, "\r\n"));
+      formStatus.textContent = photos.size
+        ? "메일 앱에서 선택했던 사진을 직접 첨부하고 보내기를 눌러 주세요."
+        : "메일 앱에서 받는 사람과 내용을 확인한 뒤 보내기를 눌러 주세요.";
+      window.location.href = "mailto:" + recipient + "?subject=" + subject + "&body=" + body;
+    }
+
+    function encodeMailPart(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.addEventListener("load", () => {
+          const data = reader.result;
+          const base64 = data.slice(data.indexOf(",") + 1);
+          resolve(base64.replace(/.{76}(?=.)/g, "$&\r\n"));
+        }, { once: true });
+        reader.addEventListener("error", () => reject(reader.error), { once: true });
+        reader.addEventListener("abort", () => reject(new Error("File read aborted")), { once: true });
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function attachmentName(file, index) {
+      const name = file.name.replace(/[\u0000-\u001f\u007f"\\/]/g, "_");
+      if (/^[\x20-\x7e]{1,120}$/.test(name)) return 'filename="' + name + '"';
+
+      const encoded = encodeURIComponent(name).replace(/['()*]/g, char => "%" + char.charCodeAt(0).toString(16).toUpperCase());
+      if (encoded && encoded.length <= 740) return "filename*=UTF-8''" + encoded;
+
+      const extension = name.match(/\.[a-z0-9]{1,8}$/i)?.[0] || "";
+      return 'filename="photo-' + (index + 1) + extension + '"';
+    }
+
+    async function createMailDraft(subject, body, files) {
+      // All bodies are Base64, so a MIME delimiter with hyphens cannot occur inside one.
+      const boundary = "scfmc-safety-report";
+      const delimiter = "--" + boundary;
+      const encodedSubject = subject.match(/.{1,10}/gu).map(part => {
+        const utf8 = new TextEncoder().encode(part);
+        return "=?UTF-8?B?" + btoa(String.fromCharCode(...utf8)) + "?=";
+      }).join("\r\n ");
+      const lines = [
+        "To: " + recipient,
+        "Subject: " + encodedSubject,
+        "X-Unsent: 1",
+        "MIME-Version: 1.0",
+        'Content-Type: multipart/mixed; boundary="' + boundary + '"',
+        "",
+        delimiter,
+        "Content-Type: text/plain; charset=UTF-8",
+        "Content-Transfer-Encoding: base64",
+        "",
+        await encodeMailPart(new Blob([body.replace(/\r?\n/g, "\r\n")]))
+      ];
+      for (const [index, file] of files.entries()) {
+        const type = /^image\/[a-z0-9.+-]+$/i.test(file.type) ? file.type : "application/octet-stream";
+        lines.push(
+          delimiter,
+          "Content-Type: " + type,
+          "Content-Transfer-Encoding: base64",
+          "Content-Disposition: attachment;",
+          " " + attachmentName(file, index),
+          "",
+          await encodeMailPart(file)
+        );
+      }
+      lines.push(delimiter + "--", "");
+      return new Blob([lines.join("\r\n")], { type: "message/rfc822" });
+    }
+
+    async function saveMailDraft() {
+      const subject = reportSubject();
+      const body = reportText();
+      const files = Array.from(photos.keys());
+      sendMail.disabled = true;
+      downloadDraft.disabled = true;
+      formStatus.textContent = "사진을 포함한 메일 파일을 만들고 있습니다.";
+      try {
+        const draft = await createMailDraft(subject, body, files);
+        if (subject !== reportSubject() || body !== reportText() || files.length !== photos.size || files.some(file => !photos.has(file))) {
+          formStatus.textContent = "신고 내용이나 사진이 바뀌었습니다. 다시 저장해 주세요.";
+          return;
+        }
+        const url = URL.createObjectURL(draft);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "안전신고-사진포함.eml";
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+        formStatus.textContent = "저장한 메일 파일(.eml)을 메일 앱에서 열어 받는 사람과 첨부 사진을 확인하세요.";
+      } catch {
+        formStatus.textContent = "메일 파일을 만들지 못했습니다. ‘메일 앱 열기 · 직접 첨부’를 이용해 주세요.";
+      } finally {
+        sendMail.disabled = false;
+        downloadDraft.disabled = false;
+      }
     }
 
     function removePhoto(file) {
@@ -924,14 +1044,45 @@ textarea.control { min-height: 7rem; resize: vertical; }
       updatePhotos(skipped ? "이미지 파일을 선택해 주세요." : "");
     });
 
-    document.querySelector("#send-mail").addEventListener("click", () => {
+    sendMail.addEventListener("click", async () => {
       if (!reportIsValid()) return;
-      const subject = encodeURIComponent(reportSubject());
-      const body = encodeURIComponent(reportText().replace(/\r?\n/g, "\r\n"));
-      formStatus.textContent = photos.size
-        ? "메일 앱에서 선택한 사진을 첨부한 뒤 보내기를 눌러 주세요."
-        : "메일 앱에서 받는 사람과 내용을 확인한 뒤 보내기를 눌러 주세요.";
-      window.location.href = "mailto:" + recipient + "?subject=" + subject + "&body=" + body;
+      if (!photos.size) {
+        openMailApp();
+        return;
+      }
+      if (!canSharePhotos()) {
+        await saveMailDraft();
+        return;
+      }
+      try {
+        await navigator.share({
+          files: Array.from(photos.keys()),
+          title: reportSubject(),
+          text: reportText()
+        });
+        formStatus.textContent = "메일 앱에서 받는 사람, 신고 내용과 첨부 사진을 확인한 뒤 보내기를 눌러 주세요.";
+      } catch (error) {
+        formStatus.textContent = error.name === "AbortError"
+          ? "공유가 취소됐습니다. 사진을 메일로 보내려면 다시 버튼을 눌러 주세요."
+          : "사진을 공유할 수 없습니다. ‘사진 포함 메일 파일 저장’ 또는 ‘메일 앱 열기 · 직접 첨부’를 이용하세요.";
+      }
+    });
+
+    downloadDraft.addEventListener("click", () => {
+      if (photos.size && reportIsValid()) saveMailDraft();
+    });
+
+    document.querySelector("#manual-mail").addEventListener("click", () => {
+      if (reportIsValid()) openMailApp();
+    });
+
+    document.querySelector("#copy-recipient").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(recipient);
+        formStatus.textContent = "받는 사람의 이메일 주소를 복사했습니다.";
+      } catch {
+        formStatus.textContent = "위에 표시된 이메일 주소를 메일 앱의 받는 사람에 입력하세요.";
+      }
     });
 
     document.querySelector("#copy-text").addEventListener("click", async () => {
@@ -953,22 +1104,6 @@ textarea.control { min-height: 7rem; resize: vertical; }
       }
     });
 
-    document.querySelector("#share-photos").addEventListener("click", async () => {
-      if (!reportIsValid() || !canSharePhotos()) return;
-      try {
-        await navigator.share({
-          files: Array.from(photos.keys()),
-          title: reportSubject(),
-          text: reportText()
-        });
-        formStatus.textContent = "공유한 앱에서 받는 사람과 내용을 확인해 주세요.";
-      } catch (error) {
-        if (error.name !== "AbortError") {
-          formStatus.textContent = "이메일 앱이나 게시판에서 사진을 직접 첨부해 주세요.";
-        }
-      }
-    });
-
     document.querySelector("#clear-form").addEventListener("click", () => {
       form.reset();
       detail.setCustomValidity("");
@@ -984,6 +1119,7 @@ textarea.control { min-height: 7rem; resize: vertical; }
 
     updateSelection();
     updateContact();
+    updatePhotos();
   </script>
 </body>
 </html>
