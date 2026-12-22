@@ -487,8 +487,8 @@ textarea.control { min-height: 7rem; resize: vertical; }
   #sun { transform: translate(-208px,24px); }
   #seagulls { transform: translate(-449px,-124px); }
   #bay-glints { display: none; }
-  #yellow-cable-car { transform-origin: 875px 66px; transform: translate(62px,-12.5px) scale(.82); }
-  #small-cable-car { transform-origin: 704px 104px; transform: scale(.88); }
+  #crystal-cabin { transform-origin: 875px 66px; transform: translate(62px,-12.5px) scale(.82); }
+  #standard-cabin { transform-origin: 704px 104px; transform: scale(.88); }
   #clouds { transform: translate(-123px,-4px); }
   #west-reef { transform: translate(-104px,23px); }
   .stamp { width: clamp(5.1rem,23.5vw,6.32rem); top: 63.5%; right: 12%; }
@@ -527,7 +527,7 @@ textarea.control { min-height: 7rem; resize: vertical; }
 @media (min-width: 30rem) and (max-width: 42rem) {
   .stamp { right: 15.5%; top: 64%; }
   .panorama { width: 172%; }
-  #yellow-cable-car { transform: translate(92px,-18px) scale(.85); }
+  #crystal-cabin { transform: translate(92px,-18px) scale(.85); }
 }
 @media (max-width: 23.4rem) {
   .urgent svg { display: none; }
@@ -552,8 +552,8 @@ textarea.control { min-height: 7rem; resize: vertical; }
   .consent-actions { padding-block: .42rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  #yellow-cable-car { animation: uphill 3.3s cubic-bezier(.18,.67,.31,1) both; }
-  #small-cable-car { animation: downhill 3.3s cubic-bezier(.18,.67,.31,1) both; }
+  #crystal-cabin { animation: uphill 3.3s cubic-bezier(.18,.67,.31,1) both; }
+  #standard-cabin { animation: downhill 3.3s cubic-bezier(.18,.67,.31,1) both; }
   @keyframes uphill { from { translate: -36px 7.26px; } to { translate: 0 0; } }
   @keyframes downhill { from { translate: 28px -5.65px; } to { translate: 0 0; } }
   .method, .action, .hero-link, .step { transition: background-color .19s, border-color .19s, color .19s, transform .19s, box-shadow .19s; }
@@ -684,30 +684,30 @@ textarea.control { min-height: 7rem; resize: vertical; }
 <g transform="translate(585 177) scale(.65)"><path d="M12 16L13.8 20.2L18 22L13.8 23.8L12 28L10.2 23.8L6 22L10.2 20.2L12 16Z" fill="#FFFFB9"/></g>
 <g transform="translate(970 96) scale(.77)"><path d="M12 16L13.8 20.2L18 22L13.8 23.8L12 28L10.2 23.8L6 22L10.2 20.2L12 16Z" fill="#fff"/></g>
 </g>
-<g id="small-cable-car">
+<g id="standard-cabin">
 <path d="M704 104V116C704 119.333 706.333 122 711 124V131" stroke-width="4" stroke-linecap="round" stroke="#B0C5CD"/>
-<path d="M690 129C704 125 718 125 732 129L738 142V165C736 173 727.667 177.333 713 178C697.667 178 688.667 174.333 686 167V144L690 129Z" fill="#FF8155"/>
+<path d="M690 129C704 125 718 125 732 129L738 142V165C736 173 727.667 177.333 713 178C697.667 178 688.667 174.333 686 167V144L690 129Z" fill="#FF3341" stroke="#FFA8A1" stroke-width="1.7" stroke-linejoin="round"/>
 <path d="M694 135C705.333 132.333 716.667 132.333 728 135L731 143V157H691V144L694 135Z" fill="#173B72"/>
-<path d="M711 133V159" stroke-width="3" stroke="#FFAA65"/>
+<path d="M711 133V159" stroke-width="3" stroke="#FF6369"/>
 <path d="M698 140L695 148" stroke-width="2" stroke-linecap="round" stroke="#ECFCFF"/>
-<path d="M692 166C705.333 170.667 718.667 170.333 732 165L730 171C718 177.667 706.333 178.333 695 173L692 166Z" fill="#E75B3E"/>
+<path d="M692 166C705.333 170.667 718.667 170.333 732 165L730 171C718 177.667 706.333 178.333 695 173L692 166Z" fill="#CA1029"/>
 </g>
-<g id="yellow-cable-car">
+<g id="crystal-cabin">
 <g id="cabin-hanger">
 <path d="M875 70V91C875 97.6667 878.333 103 885 107V122" stroke-width="8" stroke-linecap="round" stroke="#AFC4CE"/>
 <path d="M873 74V90C873 97.3333 876 102.667 882 106" stroke-width="3" stroke-linecap="round" stroke="#E7EEF0"/>
 <path d="M866 65L883 61L887 69L869 73L866 65Z" fill="#143C70"/>
 </g>
 <g id="cabin-body">
-<path d="M850 120C873.333 114.667 896.667 114.667 920 120C927.333 128 932.333 139.333 935 154L937 186C936.333 200.667 930.333 211 919 217C896.333 226.333 873.667 226.667 851 218C839 212.667 833 202.667 833 188L835 155C837.667 139.667 842.667 128 850 120Z" fill="#FFD52F"/>
-<path d="M850 120C873.333 114.667 896.667 114.667 920 120L925 130C898.333 123.333 871.667 123.667 845 131L850 120Z" fill="#FFE975"/>
+<path d="M850 120C873.333 114.667 896.667 114.667 920 120C927.333 128 932.333 139.333 935 154L937 186C936.333 200.667 930.333 211 919 217C896.333 226.333 873.667 226.667 851 218C839 212.667 833 202.667 833 188L835 155C837.667 139.667 842.667 128 850 120Z" fill="#139BFF" stroke="#C1EFFF" stroke-width="3.25" stroke-linejoin="round"/>
+<path d="M850 120C873.333 114.667 896.667 114.667 920 120L925 130C898.333 123.333 871.667 123.667 845 131L850 120Z" fill="#75D9FF"/>
 <path d="M849 137C857.667 133.667 868 132 880 132V177H841L843 154C844.333 146.667 846.333 141 849 137Z" fill="#153C76"/>
 <path d="M889 132C900.333 132 910.667 133.667 920 137C924.667 145 927.333 154.667 928 166L929 177H889V132Z" fill="#153C76"/>
-<path d="M847 163L872 135L880 134V144L852 177H842L843 168L847 163Z" fill="#27719C"/>
-<path d="M895 133L889 141V164L913 136L895 133Z" fill="#27719C"/>
+<path d="M847 163L872 135L880 134V144L852 177H842L843 168L847 163Z" fill="#2585BB"/>
+<path d="M895 133L889 141V164L913 136L895 133Z" fill="#2585BB"/>
 <path d="M854 141C851.333 144.333 849.333 149 848 155M917 143L921 155" stroke-width="4" stroke-linecap="round" stroke="white"/>
-<path d="M838 199C869.333 211.667 900.667 211.333 932 198C928.667 208 923 214.333 915 217C895 224.333 875 224.333 855 217C847 213.667 841.333 207.667 838 199Z" fill="#EFAE16"/>
-<path d="M851 189C873.667 193 896.333 193 919 189" stroke-width="3" stroke-linecap="round" stroke="#FFF1A2"/>
+<path d="M838 199C869.333 211.667 900.667 211.333 932 198C928.667 208 923 214.333 915 217C895 224.333 875 224.333 855 217C847 213.667 841.333 207.667 838 199Z" fill="#005BD5"/>
+<path d="M851 189C873.667 193 896.333 193 919 189" stroke-width="3" stroke-linecap="round" stroke="#D4F8FF"/>
 <path d="M877 206H893V210H877V206Z" fill="#164476"/>
 </g>
 </g>
